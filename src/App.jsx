@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
+import Products from './Products'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -22,6 +23,7 @@ export default function App() {
     <div className="p-6">
       <p>Welcome {user.email}</p>
       <button onClick={() => supabase.auth.signOut()}>Logout</button>
+      <Products />
     </div>)
 
   return (
