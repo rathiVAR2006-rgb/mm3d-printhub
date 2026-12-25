@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
 import ProductDetails from './ProductDetails'
+import { placeOrder } from './placeOrder'
 
 const empty = { product_name:'', description:'', price:'', material:'', image_url:'' }
 
@@ -76,6 +77,8 @@ if (selected) return (
           <h2 className="font-bold">{p.product_name}</h2>
              <button className="underline" onClick={() => setSelected(p)}>
   View details</button>
+<button className="border rounded px-3"
+  onClick={() => placeOrder({ product_id: p.id })}>Order</button>
           <p>{p.description}</p>
           <p>{'\u20B9'}{p.price} - {p.material}</p>
           {admin && <div className="flex gap-4 justify-center">

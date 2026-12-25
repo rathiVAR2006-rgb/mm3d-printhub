@@ -4,6 +4,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js'
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { supabase } from './supabaseClient'
+import { placeOrder } from './placeOrder'
 
 // density (g/cm3), rate (rupees per gram)
 const materials = {
@@ -87,17 +88,20 @@ export default function ModelViewer() {
   }, [file])
 
   const save = async () => {
-    setBusy(true)
-    const { data } = await supabase.auth.getUser()
-    const ext = file.name.split('.').pop().toLowerCase()
-    const path = `${data.user.id}/${Date.now()}.${ext}`
-    let { error } = await supabase.storage.from('models').upload(path, file)
-    if (!error) ({ error } = await supabase.from('custom_models').insert({
-      model_name: file.name, file_url: path,
-      material, estimated_price: price }))
-    setBusy(false)
-    alert(error ? error.message : 'Model saved!')
-  }
+  setBusy(true)
+  const { data } = await supabase.auth.getUser()
+  const ext = file.name.split('.').pop().toLowerCase()
+  const path = `${data.user.id}/${Date.now()}.${ext}`
+  let saved
+  let { error } = await supabase.storage.from('models').upload(path, file)
+  if (!error) ({ data: saved, error } = await supabase.from('custom_models')
+    .insert({ model_name: file.name, file_url: path,
+      material, estimated_price: price }).select().single())
+  setBusy(false)
+  if (error) return alert(error.message)
+  if (confirm('Model saved! Order now?'))
+    placeOrder({ custom_model_id: saved.id })
+}
 
   return (
     <div className="max-w-md mx-auto mt-6 border rounded p-4 grid gap-2">
