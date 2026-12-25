@@ -3,6 +3,7 @@ import { supabase } from './supabaseClient'
 import Products from './Products'
 import ModelViewer from './ModelViewer'
 import Orders from './Orders'
+import Analytics from './Analytics'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -25,6 +26,7 @@ export default function App() {
     <div className="p-6">
       <p>Welcome {user.email}</p>
       <button onClick={() => supabase.auth.signOut()}>Logout</button>
+      <Analytics />
       <Products />
       <ModelViewer />
       <Orders />
